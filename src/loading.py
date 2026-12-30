@@ -1,4 +1,13 @@
+import os
+
 from google.cloud import bigquery
+
+
+def _bigquery_client():
+    project_id = os.getenv("GCP_PROJECT_ID")
+    if not project_id:
+        raise ValueError("GCP_PROJECT_ID must be set in the .env file")
+    return bigquery.Client(project=project_id)
 
 
 def load_data_bq(table_id, bucket_name):
@@ -8,7 +17,7 @@ def load_data_bq(table_id, bucket_name):
     following schema,loads .gz files in data/ directory.
     Method is WRITE_TRUNCATE, so existing tables will be overwritten.
     """
-    client = bigquery.Client()
+    client = _bigquery_client()
     uris = f"gs://{bucket_name}/data/*.gz"
     schema = [
         bigquery.SchemaField("GLOBALEVENTID", "STRING"),
@@ -87,7 +96,7 @@ def create_data_wh(staging_table_id, wh_table_id, bucket_name):
     """
     Creates data warehouse table.
     """
-    client = bigquery.Client()
+    client = _bigquery_client()
     query = f"""
        CREATE OR REPLACE TABLE `{wh_table_id}`
        AS SELECT
@@ -111,7 +120,7 @@ def create_ml_data_mart(dw_table_id, data_mart_table_id):
     """
     Creates data mart ready for ml algorithms
     """
-    client = bigquery.Client()
+    client = _bigquery_client()
     query = f"""
     CREATE OR REPLACE TABLE `{data_mart_table_id}` AS
 
@@ -205,10 +214,14 @@ def create_ml_data_mart(dw_table_id, data_mart_table_id):
         STDDEV(WeightedAvgTone) OVER (PARTITION BY Country_code ORDER BY week ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING ) AS avg_tone_sd_5w,
         STDDEV(WeightedGoldsteinScale) OVER (PARTITION BY Country_code ORDER BY week ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING ) AS goldstein_sd_5w,
         CASE
-            WHEN
-            ((LEAD(WeightedAvgTone, 1) OVER (PARTITION BY Country_code ORDER BY week)) - WeightedAvgTone)<0 THEN 1
+            WHEN LEAD(WeightedAvgTone, 1) OVER (
+                PARTITION BY Country_code ORDER BY week
+            ) IS NULL OR WeightedAvgTone IS NULL THEN NULL
+            WHEN LEAD(WeightedAvgTone, 1) OVER (
+                PARTITION BY Country_code ORDER BY week
+            ) - WeightedAvgTone < 0 THEN 1
             ELSE 0
-        END as Target
+        END AS Target
     FROM PROCESSED_DATA
     ORDER BY Country_code, week;
     """

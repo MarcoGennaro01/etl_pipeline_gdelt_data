@@ -62,7 +62,11 @@ def upload_to_bucket(gz_buffer, filename, BUCKET_NAME):
     uploads file in gcp bucket in the ./data directory
     """
     destination = f"data/{filename}"
-    client = storage.Client()
+    project_id = os.getenv("GCP_PROJECT_ID")
+    if not project_id:
+        raise ValueError("GCP_PROJECT_ID must be set in the .env file")
+
+    client = storage.Client(project=project_id)
     bucket = client.bucket(BUCKET_NAME)
     blob = bucket.blob(destination)
     blob.upload_from_file(gz_buffer, content_type="application/gzip")

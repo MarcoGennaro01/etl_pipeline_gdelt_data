@@ -55,8 +55,10 @@ The staging layer retains the tab-delimited GDELT feed, including event, actor, 
 
 The data mart contains one row per week and country, with weighted tone and Goldstein-scale averages, source volume, proportions across the four `QuadClass` values, and five-week rolling statistics. It keeps countries with at least 60% temporal coverage. The binary `Target` is `1` when the following week's `WeightedAvgTone` declines.
 
+Data is split into two sets: training and testing. The training set contains data form `2015-01-01` to `2025-01-01`, and the testing set contains data from `2026-01-01` onward.      
+
 ## Model
 
-[`notebooks/ml_boosting.py`](notebooks/ml_boosting.py) trains a `SparkXGBClassifier` with a temporal split: training before `2025-01-01`, testing from that date onward. Features exclude `Target`, `Country_code`, and `week`; training uses eight workers, `hist`, maximum depth 6, learning rate 0.1, subsample 0.8, and `scale_pos_weight` 1.61.
+[`notebooks/ml_boosting.py`](notebooks/ml_boosting.py) trains a `SparkXGBClassifier` with a temporal split: training before `2025-01-01`, testing from that date onward. Features exclude `Target`, `Country_code`, and `week`; training uses four workers, `hist`, maximum depth 6, learning rate 0.1, subsample 0.8.
 
 The job exports AUC-ROC, accuracy, and specificity to `gs://<bucket>/metrics/xgboost_metrics.json`, and stores the model at `gs://<bucket>/models/xgboost_model.json`. [`notebooks/ml.ipynb`](notebooks/ml.ipynb) contains the Dataproc submission command.
