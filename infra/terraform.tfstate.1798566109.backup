@@ -1,0 +1,40 @@
+{
+  "version": 4,
+  "terraform_version": "1.17.3",
+  "serial": 1,
+  "lineage": "8d6d028c-0ac1-2fb0-184e-4c7026009857",
+  "outputs": {},
+  "resources": [
+    {
+      "mode": "managed",
+      "type": "google_project",
+      "name": "test",
+      "provider": "provider[\"registry.terraform.io/hashicorp/google\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "auto_create_network": true,
+            "billing_account": null,
+            "deletion_policy": "DELETE",
+            "effective_labels": {},
+            "folder_id": null,
+            "id": "projects/test-terraform-3284732890783",
+            "labels": null,
+            "name": "Test Terraform",
+            "number": "268426550954",
+            "org_id": null,
+            "project_id": "test-terraform-3284732890783",
+            "skip_delete": null,
+            "terraform_labels": {},
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6NjAwMDAwMDAwMDAwLCJyZWFkIjo2MDAwMDAwMDAwMDAsInVwZGF0ZSI6NjAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0="
+        }
+      ]
+    }
+  ],
+  "check_results": null
+}
